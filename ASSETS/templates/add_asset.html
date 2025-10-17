@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}Asset Management{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+
+  <!-- Add Asset Form -->
+  <div class="bg-white max-w-4xl p-8 rounded-xl shadow-lg border border-gray-200 mb-12 mx-auto">
+    <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Add New Asset</h2>
+
+
+    <form method="POST" class="space-y-5" id="addAssetForm">
+      <!-- Row 1: Asset Type, Asset Name, Serial Number -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Asset Type</label>
+          <select name="asset_type" class="w-full p-3 border border-gray-300 rounded-lg" required>
+            <option value="">Select Asset Type</option>
+            {% for type in asset_types %}
+            <option value="{{ type[0] }}">{{ type[1] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Asset Name</label>
+          <input type="text" name="asset_name" placeholder="Enter asset name"
+            class="w-full p-3 border border-gray-300 rounded-lg" required>
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Serial Number</label>
+          <input type="text" name="serial_number" placeholder="Enter serial number"
+            class="w-full p-3 border border-gray-300 rounded-lg">
+        </div>
+      </div>
+
+      <!-- Row 2: Make, Model, Department -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Make</label>
+          <select name="make" class="w-full p-3 border border-gray-300 rounded-lg" id="makeSelect">
+            <option value="">Select Make</option>
+            {% for m in makes %}
+            <option value="{{ m[0] }}">{{ m[1] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Model</label>
+          <select name="model" class="w-full p-3 border border-gray-300 rounded-lg" id="modelSelect">
+            <option value="">Select Model</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Department</label>
+          {% if session.get('role') == 'Admin' %}
+          <select name="department" id="department" class="w-full p-3 border border-gray-300 rounded-lg" required>
+            <option value="">Select Department</option>
+            {% for d in departments %}
+            <option value="{{ d[0] }}" data-custodian="{{ d[2] }}">
+              {{ d[1] }} (Custodian: {{ d[2] }})
+            </option>
+            {% endfor %}
+          </select>
+          {% else %}
+          <input type="text" value="{{ session.get('dept_access') }}"
+            class="w-full p-3 border border-gray-300 rounded-lg bg-gray-100" readonly>
+          <input type="hidden" name="department" id="department" value="{{ user_dept_id }}">
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Row 3: Invoice Number, Date, Cost, Warranty Date -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Invoice Number</label>
+          <input type="text" name="invoice_number" placeholder="Enter invoice number"
+            class="w-full p-3 border border-gray-300 rounded-lg">
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Invoice Date</label>
+          <input type="date" name="invoice_date" class="w-full p-3 border border-gray-300 rounded-lg" required>
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Cost</label>
+          <input type="number" step="0.01" name="cost" placeholder="Enter cost"
+            class="w-full p-3 border border-gray-300 rounded-lg">
+        </div>
+        <div>
+          <label class="block mb-1 font-medium text-gray-700">Warranty Expiry Date</label>
+          <input type="date" name="warranty" class="w-full p-3 border border-gray-300 rounded-lg" required>
+        </div>
+      </div>
+
+      <!-- Row 4: Custodian -->
+      <div>
+        <label class="block mb-1 font-medium text-gray-700">Custodian</label>
+        <input type="text" name="custodian" id="custodian" placeholder="Custodian will auto-fill here"
+          class="w-full p-3 border border-gray-300 rounded-lg" {% if session.get('role') !='Admin' %} readonly {% endif
+          %}>
+        <small class="text-gray-500">This should auto-fill when you select a department</small>
+      </div>
+
+      <!-- Row 5: Description -->
+      <div>
+        <label class="block mb-1 font-medium text-gray-700">Description</label>
+        <textarea name="description" placeholder="Enter description"
+          class="w-full p-3 border border-gray-300 rounded-lg" rows="3"></textarea>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">
+        Add Asset
+      </button>
+    </form>
+  </div>
+
+  <!-- Assets Table -->
+  <div class="bg-white max-w-6xl mx-auto p-6 rounded-xl shadow-lg border border-gray-200">
+    <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Assets List</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full border border-gray-300 rounded-lg">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="border border-gray-300 px-4 py-2 text-left">ID</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Name</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Code</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Department</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Make</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Model</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Invoice Number</th>
+            <th class="border border-gray-300 px-4 py-2 text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for asset in assets %}
+          <tr class="hover:bg-gray-50">
+            <td class="border border-gray-300 px-4 py-2">{{ asset.AssetID }}</td>
+            <td class="border border-gray-300 px-4 py-2">{{ asset.AssetName }}</td>
+            <td class="border border-gray-300 px-4 py-2">{{ asset.AssetCode }}</td>
+            <td class="border border-gray-300 px-4 py-2">{{ asset.DepartmentName }}</td>
+            <td class="border border-gray-300 px-4 py-2">{{ asset.MakeName }}</td>
+            <td class="border border-gray-300 px-4 py-2">{{ asset.ModelName }}</td>
+            <td class="border border-gray-300 px-4 py-2">{{ asset.InvoiceNumber }}</td>
+            <td class="border border-gray-300 px-4 py-2 text-center space-x-2">
+              <button type="button" onclick="openAssignModal({{ asset.AssetID }}, '{{ asset.AssetName|e }}')"
+                class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 transition">Assign</button>
+              <button type="button"
+                onclick="openEditModal({{ asset.AssetID }}, '{{ asset.AssetName|e }}', '{{ asset.AssetCode|e }}')"
+                class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Edit</button>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center p-4 text-gray-500">No assets found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Modal -->
+<div id="assignModal"
+  class="fixed inset-0 hidden bg-black bg-opacity-50 flex justify-center items-start pt-16 z-50 overflow-auto">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-6 relative">
+    <button class="absolute top-2 right-3 text-gray-600 hover:text-red-600 text-3xl font-bold focus:outline-none"
+      onclick="closeAssignModal()">&times;</button>
+    <h3 class="text-lg font-bold mb-4">Assign Asset: <span id="assignAssetName"></span></h3>
+    <form method="POST" id="assignForm">
+      <input type="hidden" name="asset_id" id="assignAssetId" />
+
+      <input type="text" name="employee_name" placeholder="Employee Name"
+        class="w-full p-2 border border-gray-300 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        required />
+      <input type="text" name="employee_id" placeholder="Employee ID"
+        class="w-full p-2 border border-gray-300 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        required />
+
+      <select name="assigned_dept" id="assignDeptSelect" required
+        class="w-full p-2 border border-gray-300 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        <option value="">Select Department</option>
+        {% for dept in assignable_departments %}
+        <option value="{{ dept[0] }}">{{ dept[1] }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="location" id="assignLocationSelect"
+        class="w-full p-2 border border-gray-300 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        disabled>
+        <option value="">Select Location</option>
+      </select>
+
+      <select name="sublocation" id="assignSublocationSelect"
+        class="w-full p-2 border border-gray-300 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        disabled>
+        <option value="">Select Sublocation</option>
+      </select>
+
+      <button type="submit"
+        class="w-full bg-green-600 text-white py-2 rounded font-semibold hover:bg-green-700 transition">Assign</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Modal (placeholder) -->
+<div id="editModal" class="fixed inset-0 hidden bg-black bg-opacity-50 flex justify-center items-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-6 relative">
+    <button class="absolute top-2 right-3 text-gray-600 hover:text-red-600 text-2xl font-bold focus:outline-none"
+      onclick="closeEditModal()">&times;</button>
+    <h3 class="text-lg font-bold mb-4">Edit Asset: <span id="editAssetName"></span></h3>
+    <form id="editForm">
+      <input type="hidden" name="asset_id" id="editAssetId" />
+      <input type="text" name="asset_name" id="editAssetNameInput"
+        class="w-full p-2 border border-gray-300 rounded mb-3" required />
+      <!-- Add more fields as needed -->
+      <button type="submit"
+        class="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700 transition">Save
+        Changes</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  // Custodian autofill in Add Asset form
+  $(document).ready(function () {
+    $('#department').on('change', function () {
+      const custodian = $(this).find('option:selected').data('custodian') || '';
+      $('#custodian').val(custodian);
+    });
+    {% if session.get('role') != 'Admin' and user_dept_custodian %}
+    $('#custodian').val('{{ user_dept_custodian }}');
+    {% endif %}
+    {% if session.get('role') == 'Admin' %}
+    setTimeout(() => {
+      if ($('#department').val()) $('#department').trigger('change');
+    }, 1000);
+    {% endif %}
+
+    // Dynamic model loading on make selection
+    $('#makeSelect').on('change', function () {
+      const makeId = $(this).val();
+      $('#modelSelect').html('<option value="">Select Model</option>');
+      if (makeId) {
+        $.ajax({
+          url: '/get_models/' + makeId,
+          method: 'GET',
+          success: function (data) {
+            data.forEach(function (model) {
+              $('#modelSelect').append('<option value="' + model.id + '">' + model.name + '</option>');
+            });
+          },
+          error: function () {
+            alert('Failed to load models.');
+          }
+        });
+      }
+    });
+
+    // Assign modal department change loads locations dynamically
+    $('#assignDeptSelect').on('change', function () {
+      const deptId = $(this).val();
+      $('#assignLocationSelect').prop('disabled', true).html('<option value="">Select Location</option>');
+      $('#assignSublocationSelect').prop('disabled', true).html('<option value="">Select Sublocation</option>');
+
+      if (deptId) {
+        $.ajax({
+          url: '/get_locations', // Implement this route in backend returning JSON locations
+          method: 'GET',
+          success: function (locations) {
+            if (locations.length) {
+              locations.forEach(loc => {
+                $('#assignLocationSelect').append(`<option value="${loc.id}">${loc.name}</option>`);
+              });
+              $('#assignLocationSelect').prop('disabled', false);
+            }
+          },
+          error: function () {
+            alert('Failed to load locations.');
+          }
+        });
+      }
+    });
+
+    // Assign modal location change loads sublocations dynamically
+    $('#assignLocationSelect').on('change', function () {
+      const locationId = $(this).val();
+      $('#assignSublocationSelect').prop('disabled', true).html('<option value="">Select Sublocation</option>');
+
+      if (locationId) {
+        $.ajax({
+          url: '/get_sublocations/' + locationId,  // Implement this route in backend returning JSON sublocations
+          method: 'GET',
+          success: function (sublocations) {
+            if (sublocations.length) {
+              sublocations.forEach(sub => {
+                $('#assignSublocationSelect').append(`<option value="${sub.id}">${sub.name} (${sub.code})</option>`);
+              });
+              $('#assignSublocationSelect').prop('disabled', false);
+            }
+          },
+          error: function () {
+            alert('Failed to load sublocations.');
+          }
+        });
+      }
+    });
+  });
+
+
+  // Modal functions
+  function openAssignModal(assetId, assetName) {
+    $('#assignAssetId').val(assetId);
+    $('#assignAssetName').text(assetName);
+    $('#assignModal').removeClass('hidden');
+    $('#assignForm')[0].reset();
+    // Reset dependent selects
+    $('#assignLocationSelect').prop('disabled', true).html('<option value="">Select Location</option>');
+    $('#assignSublocationSelect').prop('disabled', true).html('<option value="">Select Sublocation</option>');
+  }
+  function closeAssignModal() {
+    $('#assignModal').addClass('hidden');
+  }
+
+  function openEditModal(assetId, assetName, assetCode) {
+    $('#editAssetId').val(assetId);
+    $('#editAssetName').text(assetName);
+    $('#editAssetNameInput').val(assetName);
+    $('#editModal').removeClass('hidden');
+  }
+  function closeEditModal() {
+    $('#editModal').addClass('hidden');
+    $('#editForm')[0].reset();
+  }
+</script>
+{% endblock %}

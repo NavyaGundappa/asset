@@ -1,0 +1,766 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel{% endblock %}
+
+<head>
+    <meta charset="utf-8">
+    <meta name="language" content="english">
+    <meta name="abstract"
+        content="Meet Bangalore’s top orthopedic surgeons for bone, joint & trauma care. Trusted expertise with 500+ surgeries. Book your consultation today!">
+</head>
+{% block content %}
+<div class="container mx-auto p-6">
+    <h2 class="text-3xl font-bold mb-6">Admin Panel</h2>
+
+    <!-- Departments Section (Admin only) -->
+
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">Departments</h3>
+            <button onclick="openEditModal('deptModal')"
+                class="text-gray-600 hover:text-gray-800 transition text-lg font-bold" title="Add Department">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border text-left w-16">ID</th>
+                        <th class="px-4 py-2 border text-left">Department Name</th>
+                        <th class="px-4 py-2 border text-left">Custodian</th>
+                        <th class="px-4 py-2 border text-left w-32">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dept in departments %}
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">{{ dept[0] }}</td>
+                        <td class="px-4 py-2 border">{{ dept[1] }}</td>
+                        <td class="px-4 py-2 border">{{ dept[2] }}</td>
+                        <td class="px-4 py-2 border">
+                            <div class="flex gap-3">
+                                <button
+                                    onclick="openEditModal('deptModal', '{{ dept[0] }}', '{{ dept[1] }}', '{{ dept[2] }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition" title="Edit Department">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="GET" action="{{ url_for('delete_department', dept_id=dept[0]) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this department?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                        title="Delete Department">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- Assignable Departments Section (Visible to all users) -->
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">Assignable Departments</h3>
+            {% if session.get('role') == 'Admin' %}
+            <button onclick="openEditModal('assignDeptModal')"
+                class="text-gray-600 hover:text-gray-800 transition text-lg font-bold"
+                title="Add Assignable Department">
+                <i class="fas fa-plus"></i>
+            </button>
+            {% endif %}
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border text-left w-16">ID</th>
+                        <th class="px-4 py-2 border text-left">Department Name</th>
+                        {% if session.get('role') == 'Admin' %}
+                        <th class="px-4 py-2 border text-left w-32">Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dept in assignable_departments %}
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">{{ dept[0] }}</td>
+                        <td class="px-4 py-2 border">{{ dept[1] }}</td>
+                        {% if session.get('role') == 'Admin' %}
+                        <td class="px-4 py-2 border">
+                            <div class="flex gap-3">
+                                <button onclick="openEditModal('assignDeptModal', '{{ dept[0] }}', '{{ dept[1] }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition"
+                                    title="Edit Assignable Department">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="GET"
+                                    action="{{ url_for('delete_assignable_department', assign_dept_id=dept[0]) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this assignable department?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                        title="Delete Assignable Department">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Makes Section (Editable for all users) -->
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">Makes</h3>
+            <button onclick="openEditModal('makeModal')"
+                class="text-gray-600 hover:text-gray-800 transition text-lg font-bold" title="Add Make">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border text-left w-16">ID</th>
+                        <th class="px-4 py-2 border text-left">Make Name</th>
+                        <th class="px-4 py-2 border text-left w-32">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for make in makes %}
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">{{ make[0] }}</td>
+                        <td class="px-4 py-2 border uppercase-cell">{{ make[1] }}</td>
+                        <td class="px-4 py-2 border">
+                            <div class="flex gap-3">
+                                <button onclick="openEditModal('makeModal', '{{ make[0] }}', '{{ make[1] }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition" title="Edit Make">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                {% if session.get('role') == 'Admin' %}
+                                <form method="GET" action="{{ url_for('delete_make', make_id=make[0]) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this make?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                        title="Delete Make">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Models Section (Editable for all users) -->
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">Models</h3>
+            <button onclick="openEditModal('modelModal')"
+                class="text-gray-600 hover:text-gray-800 transition text-lg font-bold" title="Add Model">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border text-left w-16">ID</th>
+                        <th class="px-4 py-2 border text-left">Model Name</th>
+                        <th class="px-4 py-2 border text-left w-32">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for model in models %}
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">{{ model[0] }}</td>
+                        <td class="px-4 py-2 border uppercase-cell">{{ model[1] }}</td>
+                        <td class="px-4 py-2 border">
+                            <div class="flex gap-3">
+                                <button onclick="openEditModal('modelModal', '{{ model[0] }}', '{{ model[1] }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition" title="Edit Model">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                {% if session.get('role') == 'Admin' %}
+                                <form method="GET" action="{{ url_for('delete_model', model_id=model[0]) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this model?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                        title="Delete Model">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Asset Types Section (Editable for all users) -->
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">Asset Types</h3>
+            <button onclick="openEditModal('assetTypeModal')"
+                class="text-gray-600 hover:text-gray-800 transition text-lg font-bold" title="Add Asset Type">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border text-left w-16">ID</th>
+                        <th class="px-4 py-2 border text-left">Asset Type Name</th>
+                        <th class="px-4 py-2 border text-left w-32">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for type in asset_types %}
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">{{ type[0] }}</td>
+                        <td class="px-4 py-2 border uppercase-cell">{{ type[1] }}</td>
+                        <td class="px-4 py-2 border">
+                            <div class="flex gap-3">
+                                <button onclick="openEditModal('assetTypeModal', '{{ type[0] }}', '{{ type[1] }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition" title="Edit Asset Type">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                {% if session.get('role') == 'Admin' %}
+                                <form method="GET" action="{{ url_for('delete_asset_type', asset_type_id=type[0]) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this asset type?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                        title="Delete Asset Type">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Locations Section (Admin only) -->
+    {% if session.get('role') == 'Admin' %}
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">Locations</h3>
+            <button onclick="openEditModal('locationModal')"
+                class="text-gray-600 hover:text-gray-800 transition text-lg font-bold" title="Add Location">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border text-left w-16">ID</th>
+                        <th class="px-4 py-2 border text-left">Location Name</th>
+                        <th class="px-4 py-2 border text-left w-32">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loc in locations %}
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">{{ loc[0] }}</td>
+                        <td class="px-4 py-2 border">{{ loc[1] }}</td>
+                        <td class="px-4 py-2 border">
+                            <div class="flex gap-3">
+                                <button onclick="openEditModal('locationModal', '{{ loc[0] }}', '{{ loc[1] }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition" title="Edit Location">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="GET" action="{{ url_for('delete_location', location_id=loc[0]) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this location?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                        title="Delete Location">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Sublocations Section (Admin only) -->
+    {% if session.get('role') == 'Admin' %}
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">Sublocations</h3>
+            <button onclick="openEditModal('subLocationModal')"
+                class="text-gray-600 hover:text-gray-800 transition text-lg font-bold" title="Add Sublocation">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border text-left w-16">ID</th>
+                        <th class="px-4 py-2 border text-left">Sublocation Name</th>
+                        <th class="px-4 py-2 border text-left">Location</th>
+                        <th class="px-4 py-2 border text-left w-32">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in sublocations %}
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">{{ sub[0] }}</td>
+                        <td class="px-4 py-2 border">{{ sub[1] }}</td>
+                        <td class="px-4 py-2 border">{{ sub[2] }}</td>
+                        <td class="px-4 py-2 border">
+                            <div class="flex gap-3">
+                                <button
+                                    onclick="openEditModal('subLocationModal', '{{ sub[0] }}', '{{ sub[1] }}', '{{ sub[2] }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition" title="Edit Sublocation">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="GET" action="{{ url_for('delete_sublocation', sublocation_id=sub[0]) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this sublocation?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                        title="Delete Sublocation">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Users Section (Admin only) -->
+    {% if session.get('role') == 'Admin' %}
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">Users</h3>
+            <button onclick="openEditModal('userModal')"
+                class="text-gray-600 hover:text-gray-800 transition text-lg font-bold" title="Add User">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="px-4 py-2 border text-left w-16">ID</th>
+                        <th class="px-4 py-2 border text-left">Name</th>
+                        <th class="px-4 py-2 border text-left">Role</th>
+                        <th class="px-4 py-2 border text-left">Department Access</th>
+                        <th class="px-4 py-2 border text-left w-32">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">{{ user[0] }}</td>
+                        <td class="px-4 py-2 border">{{ user[1] }}</td>
+                        <td class="px-4 py-2 border">{{ user[2] }}</td>
+                        <td class="px-4 py-2 border">{{ user[3] }}</td>
+                        <td class="px-4 py-2 border">
+                            <div class="flex gap-3">
+                                <button
+                                    onclick="openEditModal('userModal', '{{ user[0] }}', '{{ user[1] }}', '{{ user[2] }}', '{{ user[3] }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition" title="Edit User">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="GET" action="{{ url_for('delete_user', user_id=user[0]) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition"
+                                        title="Delete User">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- =================== MODALS =================== -->
+<!-- All modals available for their respective permissions -->
+
+<!-- Department Modal (Admin only) -->
+{% if session.get('role') == 'Admin' %}
+<div id="deptModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h3 class="text-lg font-semibold mb-4" id="deptModalTitle">Add Department</h3>
+        <form id="deptForm" method="POST" action="{{ url_for('add_department') }}"
+            onsubmit="return convertToUppercase('dept')">
+            <input type="hidden" name="dept_id" id="deptId">
+            <input type="text" name="dept_name" id="deptName" placeholder="Department Name"
+                class="w-full border px-3 py-2 mb-4 rounded uppercase-input" required>
+            <input type="text" name="custodian" id="deptCustodian" placeholder="Custodian/Owner"
+                class="w-full border px-3 py-2 mb-4 rounded" required>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleModal('deptModal')"
+                    class="mr-2 px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-[#15518a] text-white hover:bg-[#1a3a5f]"
+                    id="deptModalSubmit">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Assignable Department Modal (Admin only) -->
+{% if session.get('role') == 'Admin' %}
+<div id="assignDeptModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h3 class="text-lg font-semibold mb-4" id="assignDeptModalTitle">Add Assignable Department</h3>
+        <form id="assignDeptForm" method="POST" action="{{ url_for('add_assignable_department') }}"
+            onsubmit="return convertToUppercase('assignDept')">
+            <input type="hidden" name="assign_dept_id" id="assignDeptId">
+            <input type="text" name="assign_dept_name" id="assignDeptName" placeholder="Department Name"
+                class="w-full border px-3 py-2 mb-4 rounded uppercase-input" required>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleModal('assignDeptModal')"
+                    class="mr-2 px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-[#15518a] text-white hover:bg-[#1a3a5f]"
+                    id="assignDeptModalSubmit">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Make Modal (Available for all users) -->
+<div id="makeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h3 class="text-lg font-semibold mb-4" id="makeModalTitle">Add Make</h3>
+        <form id="makeForm" method="POST" action="{{ url_for('add_make') }}"
+            onsubmit="return convertToUppercase('make')">
+            <input type="hidden" name="make_id" id="makeId">
+            <input type="text" name="make_name" id="makeName" placeholder="Make Name"
+                class="w-full border px-3 py-2 mb-4 rounded uppercase-input" required>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleModal('makeModal')"
+                    class="mr-2 px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-[#15518a] text-white hover:bg-[#1a3a5f]"
+                    id="makeModalSubmit">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Model Modal (Available for all users) -->
+<div id="modelModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h3 class="text-lg font-semibold mb-4" id="modelModalTitle">Add Model</h3>
+        <form id="modelForm" method="POST" action="{{ url_for('add_model') }}"
+            onsubmit="return convertToUppercase('model')">
+            <input type="hidden" name="model_id" id="modelId">
+            <input type="text" name="model_name" id="modelName" placeholder="Model Name"
+                class="w-full border px-3 py-2 mb-4 rounded uppercase-input" required>
+            <select name="make_id" id="modelMakeId" class="w-full border px-3 py-2 mb-4 rounded" required>
+                <option value="">Select Make</option>
+                {% for make in makes %}
+                <option value="{{ make[0] }}">{{ make[1] }}</option>
+                {% endfor %}
+            </select>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleModal('modelModal')"
+                    class="mr-2 px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-[#15518a] text-white hover:bg-[#1a3a5f]"
+                    id="modelModalSubmit">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Asset Type Modal (Available for all users) -->
+<div id="assetTypeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h3 class="text-lg font-semibold mb-4" id="assetTypeModalTitle">Add Asset Type</h3>
+        <form id="assetTypeForm" method="POST" action="{{ url_for('add_asset_type') }}"
+            onsubmit="return convertToUppercase('assetType')">
+            <input type="hidden" name="asset_type_id" id="assetTypeId">
+            <input type="text" name="asset_type_name" id="assetTypeName" placeholder="Asset Type Name"
+                class="w-full border px-3 py-2 mb-4 rounded uppercase-input" required>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleModal('assetTypeModal')"
+                    class="mr-2 px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-[#15518a] text-white hover:bg-[#1a3a5f]"
+                    id="assetTypeModalSubmit">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Location Modal (Admin only) -->
+{% if session.get('role') == 'Admin' %}
+<div id="locationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h3 class="text-lg font-semibold mb-4" id="locationModalTitle">Add Location</h3>
+        <form id="locationForm" method="POST" action="{{ url_for('add_location') }}"
+            onsubmit="return convertToUppercase('location')">
+            <input type="hidden" name="location_id" id="locationId">
+            <input type="text" name="location_name" id="locationName" placeholder="Location Name"
+                class="w-full border px-3 py-2 mb-4 rounded uppercase-input" required>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleModal('locationModal')"
+                    class="mr-2 px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-[#15518a] text-white hover:bg-[#1a3a5f]"
+                    id="locationModalSubmit">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Sublocation Modal (Admin only) -->
+{% if session.get('role') == 'Admin' %}
+<div id="subLocationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h3 class="text-lg font-semibold mb-4" id="subLocationModalTitle">Add Sublocation</h3>
+        <form id="subLocationForm" method="POST" action="{{ url_for('add_sublocation') }}"
+            onsubmit="return convertToUppercase('subLocation')">
+            <input type="hidden" name="sublocation_id" id="subLocationId">
+            <input type="text" name="sublocation_name" id="subLocationName" placeholder="Sublocation Name"
+                class="w-full border px-3 py-2 mb-4 rounded uppercase-input" required>
+            <select name="location_id" id="subLocationLocationId" class="w-full border px-3 py-2 mb-4 rounded" required>
+                <option value="">Select Location</option>
+                {% for loc in locations %}
+                <option value="{{ loc[0] }}">{{ loc[1] }}</option>
+                {% endfor %}
+            </select>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleModal('subLocationModal')"
+                    class="mr-2 px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-[#15518a] text-white hover:bg-[#1a3a5f]"
+                    id="subLocationModalSubmit">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- User Modal (Admin only) -->
+{% if session.get('role') == 'Admin' %}
+<div id="userModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+        <h3 class="text-lg font-semibold mb-4" id="userModalTitle">Add User</h3>
+        <form id="userForm" method="POST" action="{{ url_for('add_user') }}">
+            <input type="hidden" name="user_id" id="userId">
+            <input type="text" name="user_name" id="userName" placeholder="Name"
+                class="w-full border px-3 py-2 mb-4 rounded" required>
+            <input type="email" name="user_email" id="userEmail" placeholder="Email"
+                class="w-full border px-3 py-2 mb-4 rounded" required>
+            <input type="text" name="password" id="userPassword" placeholder="Password"
+                class="w-full border px-3 py-2 mb-4 rounded" required>
+            <select name="role" id="userRole" class="w-full border px-3 py-2 mb-4 rounded" required>
+                <option value="">Select Role</option>
+                <option value="Admin">Admin</option>
+                <option value="User">User</option>
+            </select>
+            <select name="department_access" id="userDeptAccess" class="w-full border px-3 py-2 mb-4 rounded">
+                <option value="">Select Department Access</option>
+                {% for dept in departments %}
+                <option value="{{ dept[0] }}">{{ dept[1] }}</option>
+                {% endfor %}
+            </select>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleModal('userModal')"
+                    class="mr-2 px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-[#15518a] text-white hover:bg-[#1a3a5f]"
+                    id="userModalSubmit">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    /* Uppercase styling for input fields */
+    .uppercase-input {
+        text-transform: uppercase;
+    }
+
+    /* Uppercase styling for table cells */
+    .uppercase-cell {
+        text-transform: uppercase;
+    }
+</style>
+
+<script>
+    // Function to convert form data to uppercase before submission
+    function convertToUppercase(formType) {
+        let inputField;
+
+        switch (formType) {
+            case 'make':
+                inputField = document.getElementById('makeName');
+                break;
+            case 'model':
+                inputField = document.getElementById('modelName');
+                break;
+            case 'assetType':
+                inputField = document.getElementById('assetTypeName');
+                break;
+            case 'dept':
+                inputField = document.getElementById('deptName');
+                break;
+            case 'assignDept':
+                inputField = document.getElementById('assignDeptName');
+                break;
+            case 'location':
+                inputField = document.getElementById('locationName');
+                break;
+            case 'subLocation':
+                inputField = document.getElementById('subLocationName');
+                break;
+        }
+
+        if (inputField && inputField.value) {
+            inputField.value = inputField.value.toUpperCase();
+        }
+
+        return true;
+    }
+
+    // Real-time uppercase conversion for input fields
+    document.addEventListener('DOMContentLoaded', function () {
+        // Add event listeners for real-time uppercase conversion
+        const uppercaseInputs = document.querySelectorAll('.uppercase-input');
+        uppercaseInputs.forEach(input => {
+            input.addEventListener('input', function () {
+                this.value = this.value.toUpperCase();
+            });
+
+            // Also convert existing values to uppercase
+            if (input.value) {
+                input.value = input.value.toUpperCase();
+            }
+        });
+    });
+
+    function openEditModal(modalId, id = null, name = null, extra1 = null, extra2 = null) {
+        // Check if user has permission to access this modal
+        const adminOnlyModals = ['deptModal', 'assignDeptModal', 'subAssignDeptModal', 'locationModal', 'subLocationModal', 'userModal'];
+
+        if (adminOnlyModals.includes(modalId) && '{{ session.get("role") }}' !== 'Admin') {
+            alert('You do not have permission to access this feature.');
+            return;
+        }
+
+        toggleModal(modalId);
+
+        if (modalId === 'deptModal') {
+            document.getElementById('deptId').value = id || '';
+            document.getElementById('deptName').value = name || '';
+            document.getElementById('deptCustodian').value = extra1 || '';
+            document.getElementById('deptModalTitle').innerText = id ? 'Edit Department' : 'Add Department';
+            document.getElementById('deptForm').action = id ? '/edit_department/' + id : '{{ url_for("add_department") }}';
+            document.getElementById('deptModalSubmit').innerText = id ? 'Update' : 'Add';
+        }
+
+        if (modalId === 'assignDeptModal') {
+            document.getElementById('assignDeptId').value = id || '';
+            document.getElementById('assignDeptName').value = name || '';
+            document.getElementById('assignDeptModalTitle').innerText = id ? 'Edit Assignable Department' : 'Add Assignable Department';
+            document.getElementById('assignDeptForm').action = id ? '/edit_assignable_department/' + id : '{{ url_for("add_assignable_department") }}';
+            document.getElementById('assignDeptModalSubmit').innerText = id ? 'Update' : 'Add';
+        }
+
+        if (modalId === 'makeModal') {
+            document.getElementById('makeId').value = id || '';
+            document.getElementById('makeName').value = name || '';
+            document.getElementById('makeModalTitle').innerText = id ? 'Edit Make' : 'Add Make';
+            document.getElementById('makeForm').action = id ? '/edit_make/' + id : '{{ url_for("add_make") }}';
+            document.getElementById('makeModalSubmit').innerText = id ? 'Update' : 'Add';
+        }
+
+        if (modalId === 'modelModal') {
+            document.getElementById('modelId').value = id || '';
+            document.getElementById('modelName').value = name || '';
+            document.getElementById('modelMakeId').value = extra1 || '';
+            document.getElementById('modelModalTitle').innerText = id ? 'Edit Model' : 'Add Model';
+            document.getElementById('modelForm').action = id ? '/edit_model/' + id : '{{ url_for("add_model") }}';
+            document.getElementById('modelModalSubmit').innerText = id ? 'Update' : 'Add';
+        }
+
+        if (modalId === 'assetTypeModal') {
+            document.getElementById('assetTypeId').value = id || '';
+            document.getElementById('assetTypeName').value = name || '';
+            document.getElementById('assetTypeModalTitle').innerText = id ? 'Edit Asset Type' : 'Add Asset Type';
+            document.getElementById('assetTypeForm').action = id ? '/edit_asset_type/' + id : '{{ url_for("add_asset_type") }}';
+            document.getElementById('assetTypeModalSubmit').innerText = id ? 'Update' : 'Add';
+        }
+
+        if (modalId === 'userModal') {
+            document.getElementById('userId').value = id || '';
+            document.getElementById('userName').value = name || '';
+            document.getElementById('userRole').value = extra1 || '';
+            document.getElementById('userDeptAccess').value = extra2 || '';
+            document.getElementById('userModalTitle').innerText = id ? 'Edit User' : 'Add User';
+            document.getElementById('userForm').action = id ? '/edit_user/' + id : '{{ url_for("add_user") }}';
+            document.getElementById('userModalSubmit').innerText = id ? 'Update' : 'Add';
+        }
+
+        if (modalId === 'locationModal') {
+            document.getElementById('locationId').value = id || '';
+            document.getElementById('locationName').value = name || '';
+            document.getElementById('locationModalTitle').innerText = id ? 'Edit Location' : 'Add Location';
+            document.getElementById('locationForm').action = id ? '/edit_location/' + id : '{{ url_for("add_location") }}';
+            document.getElementById('locationModalSubmit').innerText = id ? 'Update' : 'Add';
+        }
+
+        if (modalId === 'subLocationModal') {
+            document.getElementById('subLocationId').value = id || '';
+            document.getElementById('subLocationName').value = name || '';
+            document.getElementById('subLocationLocationId').value = extra1 || '';
+            document.getElementById('subLocationModalTitle').innerText = id ? 'Edit Sublocation' : 'Add Sublocation';
+            document.getElementById('subLocationForm').action = id ? '/edit_sublocation/' + id : '{{ url_for("add_sublocation") }}';
+            document.getElementById('subLocationModalSubmit').innerText = id ? 'Update' : 'Add';
+        }
+
+        // Convert existing values to uppercase when opening modal
+        setTimeout(() => {
+            const uppercaseInputs = document.querySelectorAll('.uppercase-input');
+            uppercaseInputs.forEach(input => {
+                if (input.value) {
+                    input.value = input.value.toUpperCase();
+                }
+            });
+        }, 100);
+    }
+
+    function toggleModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.toggle('hidden');
+        }
+    }
+</script>
+
+{% endblock %}

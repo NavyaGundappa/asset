@@ -1,0 +1,731 @@
+{% extends "base.html" %}
+
+{% block title %}Asset Dashboard - Professional Layout{% endblock %}
+
+{% block content %}
+<div class="container mx-auto max-w-screen-2xl px-4 py-8">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 fade-in">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-500 text-sm">Total Assets</p>
+                    <h3 class="text-2xl font-bold text-gray-800 mt-1">{{ assets|length }}</h3>
+                </div>
+                <div class="bg-blue-100 p-3 rounded-lg">
+                    <i class="fas fa-boxes text-blue-600 text-xl"></i>
+                </div>
+            </div>
+            <div class="flex items-center mt-4 text-gray-500 text-sm">
+                <span>Manage all inventory items.</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 fade-in" style="animation-delay: 0.1s;">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-500 text-sm">Assigned Assets</p>
+                    {% set assigned_assets = assets | selectattr(4) | list | length %}
+                    <h3 class="text-2xl font-bold text-gray-800 mt-1">{{ assigned_assets }}</h3>
+                </div>
+                <div class="bg-orange-100 p-3 rounded-lg">
+                    <i class="fas fa-user-check text-orange-600 text-xl"></i>
+                </div>
+            </div>
+            <div class="flex items-center mt-4 text-gray-500 text-sm">
+                <span>Currently in use by personnel.</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 fade-in" style="animation-delay: 0.2s;">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-500 text-sm">Available Assets</p>
+                    {% set available_assets = assets | rejectattr(4) | list | length %}
+                    <h3 class="text-2xl font-bold text-gray-800 mt-1">{{ available_assets }}</h3>
+                </div>
+                <div class="bg-green-100 p-3 rounded-lg">
+                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                </div>
+            </div>
+            <div class="flex items-center mt-4 text-gray-500 text-sm">
+                <span>Ready for new assignments.</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 fade-in" style="animation-delay: 0.3s;">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-500 text-sm">Warranty Expiring (30 Days)</p>
+                    <h3 class="text-2xl font-bold text-gray-800 mt-1">24</h3>
+                </div>
+                <div class="bg-red-100 p-3 rounded-lg">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                </div>
+            </div>
+            <div class="flex items-center mt-4 text-gray-500 text-sm">
+                <span>Items needing warranty review.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-center">
+        <div class="bg-white w-full p-8 rounded-xl shadow-2xl border border-gray-200 mb-12">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b pb-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Add New Asset</h2>
+
+                <button type="button" onclick="openBulkUploadModal()"
+                    class="bg-gray-600 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition">
+                    <i class="fas fa-file-import mr-2"></i> Bulk Upload Folder
+                </button>
+            </div>
+
+            <form method="POST" class="space-y-5">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-5">
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Asset Type</label>
+                        <select name="asset_type"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase-dropdown text-sm"
+                            required>
+                            <option value="">Select Type</option>
+                            {% for type in asset_types %}
+                            <option value="{{ type[0] }}">{{ type[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Asset Name</label>
+                        <input type="text" name="asset_name" placeholder="Enter name"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                            required>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Serial Number</label>
+                        <input type="text" name="serial_number" placeholder="Enter serial"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Make</label>
+                        <select name="make" id="make"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase-dropdown text-sm">
+                            <option value="">Select Make</option>
+                            {% for m in makes %}
+                            <option value="{{ m[0] }}">{{ m[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Model</label>
+                        <select name="model" id="model"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase-dropdown text-sm">
+                            <option value="">Select Model</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Department</label>
+                        <select name="department" id="department"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                            required>
+                            <option value="">Select Dept.</option>
+                            {% for d in departments %}
+                            <option value="{{ d[0] }}" data-custodian="{{ d[2] }}">{{ d[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-5 items-end">
+                    <div>
+                        <label for="invoice_number" class="block mb-1 text-sm font-medium text-gray-700">Invoice
+                            Number</label>
+                        <input type="text" name="invoice_number" id="invoice_number" placeholder="Enter invoice no."
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Invoice Date</label>
+                        <input type="date" name="invoice_date" id="invoice_date"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                            required>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Cost</label>
+                        <input type="number" step="0.01" name="cost" id="cost" placeholder="Enter cost"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    </div>
+
+                    <div>
+                        <label for="warranty" class="block mb-1 text-sm font-medium text-gray-700">Warranty
+                            Expiry</label>
+                        <input type="date" name="warranty" id="warranty"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                            required>
+                    </div>
+
+                    <div>
+                        <label for="custodian" class="block mb-1 text-sm font-medium text-gray-700">Custodian</label>
+                        <input type="text" name="custodian" id="custodian" placeholder="Enter custodian"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    </div>
+
+                    <div class="flex flex-col h-full justify-end">
+                        <label class="block mb-1 text-sm font-medium text-gray-700">Description</label>
+                        <textarea name="description" placeholder="Enter description"
+                            class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                            rows="1"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="flex justify-end pt-4">
+                    <button type="submit"
+                        class="md:w-auto w-full px-6 bg-[#15518a] text-white py-3 rounded-lg font-semibold hover:bg-[#1a3a5f] transition shadow-md">
+                        <i class="fas fa-save mr-2"></i> Add Asset
+                    </button>
+                </div>
+            </form>
+
+            {% if bulk_errors %}
+            <div class="mt-6 border-t border-gray-200 pt-6 bg-red-50 text-red-800 p-4 rounded-lg">
+                <h4 class="font-semibold mb-2">⚠️ Bulk Upload Errors</h4>
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                    {% for error in bulk_errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 mt-12 fade-in" style="animation-delay: 0.4s;">
+
+        <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">📦 Assets List</h2>
+
+            <div class="flex items-center space-x-4 w-full md:w-auto">
+                <div class="relative w-full md:w-64">
+                    <input type="text" id="assetSearch" placeholder="Search assets by name or code..."
+                        class="w-full p-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <div class="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-full whitespace-nowrap">
+                    Total: <span id="assetCount">{{ assets|length }}</span> asset{{ 's' if assets|length != 1 else '' }}
+                </div>
+            </div>
+        </div>
+
+        {% if assets %}
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-sm" id="assetsTable">
+                <thead>
+                    <tr class="bg-gray-100 text-gray-700 uppercase text-xs">
+                        <th class="px-4 py-3 text-left">Asset Code</th>
+                        <th class="px-4 py-3 text-left">Name</th>
+                        <th class="px-4 py-3 text-left">Department</th>
+                        <th class="px-4 py-3 text-left">Make</th>
+                        <th class="px-4 py-3 text-left">Model</th>
+                        <th class="px-4 py-3 text-left">Status</th>
+                        <th class="px-4 py-3 text-left">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in assets %}
+                    <tr class="border-b border-gray-200 hover:bg-gray-50 asset-row"
+                        data-search-terms="{{ a[2]|lower }} {{ a[1]|lower }}">
+                        <td class="px-4 py-3 font-mono text-sm text-gray-900">{{ a[2] }}</td>
+                        <td class="px-4 py-3 text-gray-800">{{ a[1] }}</td>
+                        <td class="px-4 py-3 text-gray-800">{{ a[3] }}</td>
+                        <td class="px-4 py-3 text-gray-600">{{ a[5] if a[5] else '-' }}</td>
+                        <td class="px-4 py-3 text-gray-600">{{ a[6] if a[6] else '-' }}</td>
+                        <td class="px-4 py-3">
+                            {% if a[4] %}
+                            <span class="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full">Assigned</span>
+                            {% else %}
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Available</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex space-x-3">
+                                {% if a[4] %}
+                                <a href="{{ url_for('return_asset', assignment_id=a[4]) }}"
+                                    class="text-orange-500 hover:text-orange-700 transition text-sm"
+                                    title="Return Asset">
+                                    <i class="fas fa-undo-alt"></i>
+                                </a>
+                                {% else %}
+                                <a href="javascript:void(0)" onclick="openAssignModal({{ a[0] }}, '{{ a[1]|e }}')"
+                                    class="text-blue-500 hover:text-blue-700 transition text-sm" title="Assign Asset">
+                                    <i class="fas fa-user-check"></i>
+                                </a>
+                                {% endif %}
+                                <a href="javascript:void(0)" onclick="openEditModal({{ a[0] }})"
+                                    class="text-green-500 hover:text-green-700 transition text-sm" title="Edit Asset">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-500">
+            <p>No assets found. Add your first asset using the form above.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="bulkUploadFolderModal"
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto border border-gray-300">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">📁 Upload Asset Folder</h2>
+                <button type="button" onclick="closeBulkUploadModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="bulkUploadFolderForm" method="POST" enctype="multipart/form-data" class="space-y-5"
+                action="/bulk_upload_folder">
+                <p class="text-gray-600">Select a folder containing your asset files (e.g., images, documents, CSV). The
+                    system
+                    will process all files within this folder structure.</p>
+
+                <div>
+                    <label for="assetFolder" class="block mb-2 font-medium text-gray-700">Select Folder</label>
+                    <input type="file" name="asset_folder" id="assetFolder"
+                        class="w-full p-3 border border-gray-300 rounded-lg" webkitdirectory="" directory="" multiple
+                        required>
+                </div>
+
+                <div class="flex justify-end pt-4">
+                    <button type="submit"
+                        class="px-6 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition">
+                        <i class="fas fa-upload mr-2"></i> Start Upload
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="editAssetModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-gray-300">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Edit Asset</h2>
+                <button type="button" onclick="closeEditModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="editAssetForm" method="POST" class="space-y-5">
+                <input type="hidden" name="asset_id" id="edit_asset_id">
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Asset Type</label>
+                        <select name="asset_type" id="edit_asset_type"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase-dropdown"
+                            required>
+                            <option value="">Select Asset Type</option>
+                            {% for type in asset_types %}
+                            <option value="{{ type[0] }}">{{ type[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Asset Name</label>
+                        <input type="text" name="asset_name" id="edit_asset_name" placeholder="Enter asset name"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            required>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Serial Number</label>
+                        <input type="text" name="serial_number" id="edit_serial_number"
+                            placeholder="Enter serial number"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Make</label>
+                        <select name="make" id="edit_make"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase-dropdown">
+                            <option value="">Select Make</option>
+                            {% for m in makes %}
+                            <option value="{{ m[0] }}">{{ m[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Model</label>
+                        <select name="model" id="edit_model"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase-dropdown">
+                            <option value="">Select Model</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Department</label>
+                        <select name="department" id="edit_department"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            required>
+                            <option value="">Select Department</option>
+                            {% for d in departments %}
+                            <option value="{{ d[0] }}" data-custodian="{{ d[2] }}">{{ d[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Date of Arrival</label>
+                        <input type="date" name="invoice_date" id="edit_invoice_date"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            required>
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Cost</label>
+                        <input type="number" step="0.01" name="cost" id="edit_cost" placeholder="Enter cost"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 font-medium text-gray-700">Warranty Expiry Date</label>
+                        <input type="date" name="warranty" id="edit_warranty"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block mb-1 font-medium text-gray-700">Custodian</label>
+                    <input type="text" name="custodian" id="edit_custodian" placeholder="Enter custodian name"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block mb-1 font-medium text-gray-700">Description</label>
+                    <textarea name="description" id="edit_description" placeholder="Enter description"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        rows="3"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeEditModal()"
+                        class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition">
+                        Update Asset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="assignAssetModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg border border-gray-300">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    Assign Asset: <span id="assignAssetTitle" class="text-blue-600"></span>
+                </h2>
+                <button type="button" onclick="closeAssignModal()"
+                    class="text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <form id="assignAssetForm" method="POST" class="space-y-4">
+                <input type="text" name="employee_name" placeholder="Employee Name"
+                    class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    required>
+
+                <input type="text" name="employee_id" placeholder="Employee ID"
+                    class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    required>
+
+                <select name="assigned_dept"
+                    class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    required>
+                    <option value="">Select Department to Assign</option>
+                    {% for dept in assignable_departments %}
+                    <option value="{{ dept[0] }}">{{ dept[1] }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="location"
+                    class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+                    <option value="">Select Location</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc[0] }}">{{ loc[1] }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="sublocation"
+                    class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+                    <option value="">Select Sublocation</option>
+                    {% for sub in sublocations %}
+                    <option value="{{ sub[0] }}">{{ sub[1] }} ({{ sub[2] }})</option>
+                    {% endfor %}
+                </select>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeAssignModal()"
+                        class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition">
+                        Assign
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Force uppercase display for dropdowns */
+    .uppercase-dropdown,
+    .uppercase-dropdown option,
+    .select2-results__option {
+        text-transform: uppercase !important;
+        font-family: inherit;
+    }
+
+    /* Ensure Select2 dropdowns also show uppercase */
+    .select2-selection__rendered {
+        text-transform: uppercase !important;
+    }
+
+    /* Added fade-in style from asset.html */
+    .fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+
+<script>
+    // Initialize searchable dropdowns (Select2) with uppercase formatting
+    $(document).ready(function () {
+        function initializeSelect2WithUppercase(selector) {
+            $(selector).select2({
+                placeholder: $(selector).attr('placeholder') || "Select",
+                allowClear: true,
+                width: '100%',
+                templateResult: function (data) {
+                    if (!data.id) {
+                        return data.text;
+                    }
+                    var $result = $('<span>').text(data.text.toUpperCase());
+                    return $result;
+                },
+                templateSelection: function (data) {
+                    return data.text.toUpperCase();
+                }
+            });
+        }
+
+        initializeSelect2WithUppercase('#make');
+        initializeSelect2WithUppercase('#model');
+        initializeSelect2WithUppercase('#edit_make');
+        initializeSelect2WithUppercase('#edit_model');
+    });
+
+    // --- Dynamic Model Loading Functions ---
+    function loadModels(makeSelectId, modelSelectId, isEdit = false) {
+        $(makeSelectId).off('change').on('change', function () {
+            let make_id = $(this).val();
+            const model_select = $(modelSelectId);
+
+            if (make_id) {
+                $.getJSON('/get_models/' + make_id, function (data) {
+                    model_select.empty().append('<option value="">Select Model</option>');
+                    data.forEach(model => model_select.append(`<option value="${model.id}">${model.name}</option>`));
+
+                    model_select.select2({
+                        placeholder: "Select Model", allowClear: true, width: '100%',
+                        templateResult: (data) => data.id ? $('<span>').text(data.text.toUpperCase()) : data.text,
+                        templateSelection: (data) => data.text.toUpperCase()
+                    });
+                });
+            } else {
+                model_select.empty().append('<option value="">Select Model</option>');
+                model_select.select2({
+                    placeholder: "Select Model", allowClear: true, width: '100%',
+                    templateResult: (data) => data.id ? $('<span>').text(data.text.toUpperCase()) : data.text,
+                    templateSelection: (data) => data.text.toUpperCase()
+                });
+            }
+        }).trigger('change');
+    }
+
+    loadModels('#make', '#model');
+    loadModels('#edit_make', '#edit_model', true);
+
+    // --- Custodian Auto-fill ---
+    document.getElementById('department').addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const custodian = selectedOption.getAttribute('data-custodian');
+        document.getElementById('custodian').value = custodian || '';
+    });
+    document.getElementById('edit_department').addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const custodian = selectedOption.getAttribute('data-custodian');
+        document.getElementById('edit_custodian').value = custodian || '';
+    });
+
+    // --- Search Filter Functionality (FIXED) ---
+    document.getElementById('assetSearch').addEventListener('keyup', function () {
+        const searchTerm = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#assetsTable tbody .asset-row');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            // Safely get attribute content, convert to lowercase for case-insensitive search
+            const searchTerms = (row.getAttribute('data-search-terms') || "").toLowerCase();
+
+            if (searchTerms.includes(searchTerm)) {
+                row.style.display = ''; // Show row
+                visibleCount++;
+            } else {
+                row.style.display = 'none'; // Hide row
+            }
+        });
+
+        // Update asset count display and pluralization
+        const assetCountSpan = document.getElementById('assetCount');
+        assetCountSpan.textContent = visibleCount;
+        assetCountSpan.parentNode.textContent = `Total: ${visibleCount} asset${visibleCount === 1 ? '' : 's'}`;
+    });
+
+    // --- Bulk Upload Modal Functions ---
+    function openBulkUploadModal() {
+        document.getElementById('bulkUploadFolderModal').classList.remove('hidden');
+    }
+
+    function closeBulkUploadModal() {
+        document.getElementById('bulkUploadFolderModal').classList.add('hidden');
+        document.getElementById('bulkUploadFolderForm').reset();
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('bulkUploadFolderModal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeBulkUploadModal();
+        }
+    });
+
+    // --- Assign Modal Functions ---
+    function openAssignModal(assetId, assetName) {
+        const modal = document.getElementById('assignAssetModal');
+        const form = document.getElementById('assignAssetForm');
+        document.getElementById('assignAssetTitle').textContent = assetName;
+        form.action = `/assign_asset/${assetId}`;
+        form.reset();
+        modal.classList.remove('hidden');
+    }
+
+    function closeAssignModal() {
+        document.getElementById('assignAssetModal').classList.add('hidden');
+    }
+
+    // --- Edit Modal Functions ---
+    function openEditModal(assetId) {
+        const modal = document.getElementById('editAssetModal');
+        modal.classList.remove('hidden');
+
+        fetch(`/get_asset_data/${assetId}`)
+            .then(response => response.json())
+            .then(asset => {
+                document.getElementById('edit_asset_id').value = asset.asset_id;
+                document.getElementById('edit_asset_type').value = asset.asset_type;
+                document.getElementById('edit_asset_name').value = asset.asset_name;
+                document.getElementById('edit_serial_number').value = asset.serial_number || '';
+                document.getElementById('edit_make').value = asset.make_id || '';
+
+                $('#edit_make').val(asset.make_id).trigger('change');
+
+                setTimeout(() => {
+                    $('#edit_model').val(asset.model_id).trigger('change');
+                }, 100);
+
+                document.getElementById('edit_department').value = asset.department_id;
+                document.getElementById('edit_invoice_date').value = asset.invoice_date;
+                document.getElementById('edit_cost').value = asset.cost || '';
+                document.getElementById('edit_warranty').value = asset.warranty_expire;
+                document.getElementById('edit_custodian').value = asset.custodian || '';
+                document.getElementById('edit_description').value = asset.description || '';
+            })
+            .catch(error => {
+                console.error('Error fetching asset data:', error);
+                alert('Error loading asset data');
+                closeEditModal();
+            });
+    }
+
+    function closeEditModal() {
+        document.getElementById('editAssetModal').classList.add('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const mainDeptSelect = document.getElementById('department');
+        if (mainDeptSelect && mainDeptSelect.value) {
+            const selectedOption = mainDeptSelect.options[mainDeptSelect.selectedIndex];
+            const custodian = selectedOption.getAttribute('data-custodian');
+            document.getElementById('custodian').value = custodian || '';
+        }
+
+        const statsCards = document.querySelectorAll('.grid.lg\\:grid-cols-4 > div');
+        statsCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.classList.add('fade-in');
+        });
+    });
+
+
+</script>
+{% endblock %}

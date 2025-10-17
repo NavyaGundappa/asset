@@ -1,0 +1,579 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Reports{% endblock %}
+
+{% block content %}
+<div class="container mx-auto p-6">
+    <h2 class="text-3xl font-bold mb-6 text-gray-800"> Admin Reports</h2>
+
+    <!-- Download Columns Modal -->
+    <div id="downloadModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl mx-4">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-xl font-semibold text-gray-800 flex items-center space-x-2">
+                    <i class="fas fa-download text-[#15518a]"></i>
+                    <span>Select Columns to Download</span>
+                </h3>
+                <p class="text-sm text-gray-600 mt-1">Choose which columns to include in your Excel report</p>
+            </div>
+
+            <div class="p-6 max-h-96 overflow-y-auto">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <!-- Asset Information -->
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-gray-700 text-sm border-b pb-1 flex items-center space-x-2">
+                            <i class="fas fa-cube text-[#15518a]"></i>
+                            <span>Asset Information</span>
+                        </h4>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="serial_number" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Serial Number</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="asset_name"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Asset Name</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="asset_code" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Asset Code</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="asset_type" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Asset Type</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="invoice_number" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Invoice Number</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="custodian" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Custodian</span>
+                        </label>
+                    </div>
+
+
+                    <!-- Employee Information -->
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-gray-700 text-sm border-b pb-1 flex items-center space-x-2">
+                            <i class="fas fa-user text-[#15518a]"></i>
+                            <span>Employee Information</span>
+                        </h4>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="employee_name" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Employee Name</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="employee_id" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Employee ID</span>
+                        </label>
+                    </div>
+
+                    <!-- Department Information -->
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-gray-700 text-sm border-b pb-1 flex items-center space-x-2">
+                            <i class="fas fa-building text-[#15518a]"></i>
+                            <span>Department Information</span>
+                        </h4>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="from_department"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">FROM Department</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="to_department" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">TO Department</span>
+                        </label>
+                    </div>
+
+                    <!-- Location Information -->
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-gray-700 text-sm border-b pb-1 flex items-center space-x-2">
+                            <i class="fas fa-map-marker-alt text-[#15518a]"></i>
+                            <span>Location Information</span>
+                        </h4>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="location" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Location</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="sublocation" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Sublocation</span>
+                        </label>
+                    </div>
+
+                    <!-- Status & Dates -->
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-gray-700 text-sm border-b pb-1 flex items-center space-x-2">
+                            <i class="fas fa-calendar-alt text-[#15518a]"></i>
+                            <span>Status & Dates</span>
+                        </h4>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="status" checked
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Status</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="action_date"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Action Date</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="assigned_date"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Assigned Date</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="returned_date"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Returned Date</span>
+                        </label>
+                    </div>
+
+                    <!-- Asset Details -->
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-gray-700 text-sm border-b pb-1 flex items-center space-x-2">
+                            <i class="fas fa-info-circle text-[#15518a]"></i>
+                            <span>Asset Details</span>
+                        </h4>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="make"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Make</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="model"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Model</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="cost"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Cost</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="download_columns" value="warranty"
+                                class="rounded text-[#15518a] focus:ring-[#15518a]">
+                            <span class="text-sm text-gray-700">Warranty</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Quick Selection Buttons -->
+                <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-gray-200">
+                    <button type="button" id="selectAllColumns"
+                        class="px-3 py-1.5 text-xs bg-[#15518a] text-white rounded hover:bg-[#1a3a5f] transition-colors flex items-center space-x-2">
+                        <i class="fas fa-check-square"></i>
+                        <span>Select All</span>
+                    </button>
+                    <button type="button" id="deselectAllColumns"
+                        class="px-3 py-1.5 text-xs bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors flex items-center space-x-2">
+                        <i class="fas fa-square"></i>
+                        <span>Deselect All</span>
+                    </button>
+                    <button type="button" id="selectDefaultColumns"
+                        class="px-3 py-1.5 text-xs bg-green-500 text-white rounded hover:bg-green-600 transition-colors flex items-center space-x-2">
+                        <i class="fas fa-star"></i>
+                        <span>Default</span>
+                    </button>
+                    <button type="button" id="saveAsFavorite"
+                        class="px-3 py-1.5 text-xs bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors flex items-center space-x-2">
+                        <i class="fas fa-bookmark"></i>
+                        <span>Save</span>
+                    </button>
+                    <button type="button" id="loadFavorite"
+                        class="px-3 py-1.5 text-xs bg-purple-500 text-white rounded hover:bg-purple-600 transition-colors flex items-center space-x-2">
+                        <i class="fas fa-bookmark"></i>
+                        <span>Load</span>
+                    </button>
+                    <button type="button" id="clearFavorite"
+                        class="px-3 py-1.5 text-xs bg-red-500 text-white rounded hover:bg-red-600 transition-colors flex items-center space-x-2">
+                        <i class="fas fa-trash"></i>
+                        <span>Clear</span>
+                    </button>
+                </div>
+
+                <!-- Favorite Status -->
+                <div id="favoriteStatus" class="mt-3 text-sm text-gray-600 hidden">
+                    <span id="favoriteStatusText"></span>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50 rounded-b-xl">
+                <button type="button" id="cancelDownload"
+                    class="px-4 py-2 text-gray-600 hover:text-gray-800 font-medium transition-colors flex items-center space-x-2">
+                    <i class="fas fa-times"></i>
+                    <span>Cancel</span>
+                </button>
+                <button type="button" id="confirmDownload"
+                    class="px-6 py-2 bg-[#15518a] text-white rounded-lg font-medium hover:bg-[#1a3a5f] transition-colors shadow-sm flex items-center space-x-2">
+                    <i class="fas fa-download"></i>
+                    <span>Download</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+
+        <!-- Asset Report Section -->
+        <div id="assetReportSection">
+            <!-- Search Form -->
+            <div class="p-6 border-b border-gray-200">
+                <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Serial No</label>
+                        <input type="text" name="sl_no" value="{{ search_params.sl_no }}"
+                            placeholder="Enter serial number"
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[#15518a] focus:border-[#15518a] transition-colors">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Employee ID</label>
+                        <input type="text" name="employee_id" value="{{ search_params.employee_id }}"
+                            placeholder="Enter employee ID"
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[#15518a] focus:border-[#15518a] transition-colors">
+                    </div>
+
+                    <!-- FROM: Department (ID) -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                        {% if session.get('role') == 'Admin' %}
+                        <!-- Admin sees dropdown with all departments -->
+                        <select name="department"
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[#15518a] focus:border-[#15518a] transition-colors">
+                            <option value="">-- Select Department --</option>
+                            {% for d in departments %}
+                            <option value="{{ d[0] }}" {% if search_params.department==d[0]|string %}selected{% endif
+                                %}>
+                                {{ d[1] }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <!-- Department user sees their department as text input (read-only) -->
+                        {% set user_dept = session.get('dept_access') %}
+                        <input type="text" value="{{ user_dept }}"
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-gray-100 focus:ring-2 focus:ring-[#15518a] focus:border-[#15518a] transition-colors"
+                            readonly>
+                        <input type="hidden" name="department" value="
+        {% for d in departments %}
+            {% if d[1] == user_dept %}
+                {{ d[0] }}
+            {% endif %}
+        {% endfor %}
+    ">
+                        {% endif %}
+                    </div>
+
+                    <!-- TO: Assignable Department (ID) -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2"> Assigned Department</label>
+                        <select name="assignable_department"
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-[#15518a] focus:border-[#15518a] transition-colors">
+                            <option value="">-- Select Department --</option>
+                            {% for d in assignable_departments %}
+                            <option value="{{ d[0] }}" {% if search_params.assignable_department==d[0]|string
+                                %}selected{% endif %}>
+                                {{ d[1] }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="flex space-x-3 col-span-1 md:col-span-4 mt-2">
+                        <button type="submit"
+                            class="bg-[#15518a] hover:bg-[#1a3a5f] text-white px-6 py-2.5 rounded-lg font-medium transition-colors duration-200 shadow-sm flex-1 flex items-center justify-center space-x-2">
+                            <i class="fas fa-search"></i>
+                            <span>Search</span>
+                        </button>
+                        {% if asset_report %}
+                        <button type="button" id="openDownloadModal"
+                            class="bg-green-500 hover:bg-green-600 text-white px-6 py-2.5 rounded-lg font-medium transition-colors duration-200 shadow-sm flex items-center justify-center space-x-2">
+                            <i class="fas fa-download"></i>
+                            <span>Download</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div class="p-6">
+                {% if asset_report %}
+                <div class="flex justify-between items-center mb-4">
+                    <p class="text-sm text-gray-600 bg-gray-50 px-3 py-1.5 rounded-lg flex items-center space-x-2">
+                        <i class="fas fa-chart-bar text-[#15518a]"></i>
+                        <span>Found <strong class="text-[#15518a]">{{ asset_report|length }}</strong> records</span>
+                    </p>
+                    <p class="text-sm text-gray-500 italic flex items-center space-x-2">
+                        <i class="fas fa-history"></i>
+                        <span>Showing all assignment history</span>
+                    </p>
+                </div>
+
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Serial No</th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Asset Name</th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Employee</th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    FROM Department</th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    TO Assignable Dept</th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Status</th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Action Date</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for asset in asset_report %}
+                            <tr class="hover:bg-gray-50 transition-colors duration-150">
+                                <td class="px-4 py-3 text-sm text-gray-900 font-medium">{{ asset.SerialNo }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700">{{ asset.AssetName }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700">{{ asset.EmployeeName }} <span
+                                        class="text-gray-500">({{ asset.EmployeeID }})</span></td>
+                                <td class="px-4 py-3 text-sm text-gray-700">{{ asset.DepartmentName }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700">{{ asset.AssignableDeptName }}</td>
+                                <td class="px-4 py-3 text-sm">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium 
+                                            {% if asset.Status == 'Assigned' %}bg-green-100 text-green-800
+                                            {% elif asset.Status == 'Returned' %}bg-blue-100 text-blue-800
+                                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {% if asset.Status == 'Assigned' %}
+                                        <i class="fas fa-check-circle mr-1"></i>
+                                        {% elif asset.Status == 'Returned' %}
+                                        <i class="fas fa-undo mr-1"></i>
+                                        {% else %}
+                                        <i class="fas fa-clock mr-1"></i>
+                                        {% endif %}
+                                        {{ asset.Status }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-sm text-gray-500">{{ asset.ActionDate }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-12">
+                    <div class="text-gray-400 mb-4">
+                        <i class="fas fa-search fa-3x"></i>
+                    </div>
+                    <p class="text-gray-500 text-lg font-medium">No results found</p>
+                    <p class="text-gray-400 text-sm mt-1">Try adjusting your search criteria</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const downloadModal = document.getElementById('downloadModal');
+    const openDownloadModal = document.getElementById('openDownloadModal');
+    const cancelDownload = document.getElementById('cancelDownload');
+    const confirmDownload = document.getElementById('confirmDownload');
+    const selectAllColumns = document.getElementById('selectAllColumns');
+    const deselectAllColumns = document.getElementById('deselectAllColumns');
+    const selectDefaultColumns = document.getElementById('selectDefaultColumns');
+    const saveAsFavorite = document.getElementById('saveAsFavorite');
+    const loadFavorite = document.getElementById('loadFavorite');
+    const clearFavorite = document.getElementById('clearFavorite');
+    const favoriteStatus = document.getElementById('favoriteStatus');
+    const favoriteStatusText = document.getElementById('favoriteStatusText');
+
+    // Favorite storage key
+    const FAVORITE_KEY = 'asset_report_favorite_columns';
+
+    // Modal Functions
+    openDownloadModal?.addEventListener('click', () => {
+        downloadModal.classList.remove('hidden');
+        // Check if favorite exists and show status
+        checkFavoriteStatus();
+    });
+
+    cancelDownload.addEventListener('click', () => {
+        downloadModal.classList.add('hidden');
+    });
+
+    // Close modal when clicking outside
+    downloadModal.addEventListener('click', (e) => {
+        if (e.target === downloadModal) {
+            downloadModal.classList.add('hidden');
+        }
+    });
+
+    // Column Selection Functions
+    selectAllColumns.addEventListener('click', () => {
+        document.querySelectorAll('input[name="download_columns"]').forEach(checkbox => {
+            checkbox.checked = true;
+        });
+        showStatus('All columns selected', 'green');
+    });
+
+    deselectAllColumns.addEventListener('click', () => {
+        document.querySelectorAll('input[name="download_columns"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        showStatus('All columns deselected', 'blue');
+    });
+
+    selectDefaultColumns.addEventListener('click', () => {
+        document.querySelectorAll('input[name="download_columns"]').forEach(checkbox => {
+            // Updated default columns with asset_code and asset_type
+            const defaultColumns = [
+                'serial_number',
+                'employee_name',
+                'employee_id',
+                'to_department',
+                'location',
+                'sublocation',
+                'status',
+                'asset_code',
+                'asset_type',
+                'invoice_number'
+            ];
+            checkbox.checked = defaultColumns.includes(checkbox.value);
+        });
+        showStatus('Default columns selected', 'green');
+    });
+
+    // Favorite Functions
+    saveAsFavorite.addEventListener('click', () => {
+        const selectedColumns = Array.from(document.querySelectorAll('input[name="download_columns"]:checked'))
+            .map(checkbox => checkbox.value);
+
+        if (selectedColumns.length === 0) {
+            showStatus('Please select at least one column to save as favorite', 'red');
+            return;
+        }
+
+        // Save to localStorage
+        localStorage.setItem(FAVORITE_KEY, JSON.stringify(selectedColumns));
+        showStatus('Favorite columns saved successfully!', 'green');
+    });
+
+    loadFavorite.addEventListener('click', () => {
+        const favoriteColumns = localStorage.getItem(FAVORITE_KEY);
+
+        if (!favoriteColumns) {
+            showStatus('No favorite columns found. Save a favorite first!', 'red');
+            return;
+        }
+
+        const columns = JSON.parse(favoriteColumns);
+
+        // Apply favorite selection
+        document.querySelectorAll('input[name="download_columns"]').forEach(checkbox => {
+            checkbox.checked = columns.includes(checkbox.value);
+        });
+
+        showStatus('Favorite columns loaded successfully!', 'green');
+    });
+
+    clearFavorite.addEventListener('click', () => {
+        localStorage.removeItem(FAVORITE_KEY);
+        showStatus('Favorite columns cleared', 'blue');
+        checkFavoriteStatus();
+    });
+
+    // Utility Functions
+    function showStatus(message, color) {
+        favoriteStatusText.textContent = message;
+        favoriteStatus.className = `mt-3 text-sm ${getColorClass(color)}`;
+        favoriteStatus.classList.remove('hidden');
+
+        // Auto hide after 3 seconds
+        setTimeout(() => {
+            favoriteStatus.classList.add('hidden');
+        }, 3000);
+    }
+
+    function getColorClass(color) {
+        const colorMap = {
+            'green': 'text-green-600 bg-green-50 px-3 py-1.5 rounded-lg',
+            'red': 'text-red-600 bg-red-50 px-3 py-1.5 rounded-lg',
+            'blue': 'text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg',
+            'yellow': 'text-yellow-600 bg-yellow-50 px-3 py-1.5 rounded-lg'
+        };
+        return colorMap[color] || colorMap['blue'];
+    }
+
+    function checkFavoriteStatus() {
+        const favoriteColumns = localStorage.getItem(FAVORITE_KEY);
+        if (favoriteColumns) {
+            const columns = JSON.parse(favoriteColumns);
+            favoriteStatusText.textContent = `⭐ Favorite available (${columns.length} columns)`;
+            favoriteStatus.className = 'mt-3 text-sm text-yellow-600 bg-yellow-50 px-3 py-1.5 rounded-lg';
+            favoriteStatus.classList.remove('hidden');
+        } else {
+            favoriteStatus.classList.add('hidden');
+        }
+    }
+
+    // Download Confirmation
+    confirmDownload.addEventListener('click', () => {
+        const selectedColumns = Array.from(document.querySelectorAll('input[name="download_columns"]:checked'))
+            .map(checkbox => checkbox.value);
+
+        if (selectedColumns.length === 0) {
+            showStatus('Please select at least one column to download.', 'red');
+            return;
+        }
+
+        // Get current search parameters
+        const urlParams = new URLSearchParams(window.location.search);
+
+        // Add selected columns to the parameters
+        urlParams.set('columns', selectedColumns.join(','));
+        urlParams.set('report_type', 'asset_report');
+
+        // Redirect to download endpoint
+        window.location.href = `/download_report?${urlParams.toString()}`;
+
+        // Close modal
+        downloadModal.classList.add('hidden');
+    });
+
+    // Initialize everything when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function () {
+        // Set default columns on modal open
+        openDownloadModal?.addEventListener('click', () => {
+            selectDefaultColumns.click();
+        });
+
+        // Optional: Add keyboard navigation
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                downloadModal.classList.add('hidden');
+            }
+        });
+    });
+</script>
+{% endblock %}
